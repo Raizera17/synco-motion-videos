@@ -898,17 +898,22 @@ ST.mapa3d = (ctx, t, L) => {
   const { W, H, u } = L; ctx.fillStyle = '#E7EAF0'; ctx.fillRect(0, 0, W, H);
   const N = 10, a = Math.max(W * 0.066, Math.min(W, H) * 0.055), drift = Math.sin(t * 0.4) * a * 0.15; const cx = W / 2 + drift, cy = H * (L.o === 'h' ? 0.5 : 0.48) - N * a / 2; const P = isoProj(cx, cy, a);
   isoPoly(ctx, [P(0, 0), P(N, 0), P(N, N), P(0, N)], '#F5F7FA');
-  const rua = k => k % 3 === 0; ctx.fillStyle = '#DDE2EA';
+  const rua = k => k % 3 === 0; const rio = i => i === 4 || i === 5; const parque = (i, j) => (i === 1 || i === 2) && (j === 7 || j === 8);
+  isoPoly(ctx, [P(4, 0), P(6, 0), P(6, N), P(4, N)], '#A9D3EE'); ctx.strokeStyle = 'rgba(255,255,255,0.5)'; ctx.lineWidth = 1; for (let k = 0; k < 6; k++) { const q1 = P(4.5 + (k % 2) * 0.9, k * 1.7 + ((t * 0.6) % 1.7)), q2 = P(4.5 + (k % 2) * 0.9, k * 1.7 + 0.6 + ((t * 0.6) % 1.7)); ctx.beginPath(); ctx.moveTo(q1[0], q1[1]); ctx.lineTo(q2[0], q2[1]); ctx.stroke(); }
+  isoPoly(ctx, [P(1, 7), P(3, 7), P(3, 9), P(1, 9)], '#BFE3A8');
   for (let k = 0; k < N; k++) if (rua(k)) { isoPoly(ctx, [P(k, 0), P(k + 1, 0), P(k + 1, N), P(k, N)], '#DCE1E9'); isoPoly(ctx, [P(0, k), P(N, k), P(N, k + 1), P(0, k + 1)], '#DCE1E9'); }
+  isoPoly(ctx, [P(4, 0), P(6, 0), P(6, 3), P(4, 3)], '#A9D3EE'); isoPoly(ctx, [P(4, 4), P(6, 4), P(6, N), P(4, N)], '#A9D3EE');
   const rota = [[9.5, 10], [9.5, 6.5], [6.5, 6.5], [6.5, 3.5], [3.5, 3.5], [3.5, 0.4]];
   const seg = []; let tot = 0; for (let k = 1; k < rota.length; k++) { const d = Math.hypot(rota[k][0] - rota[k - 1][0], rota[k][1] - rota[k - 1][1]); seg.push(d); tot += d; }
   const p = eio(pr(t, 0.3, 2.7)); let rem = tot * p; const pts = [P(...rota[0], 0.02)]; let head = rota[0];
   for (let k = 1; k < rota.length && rem > 0; k++) { const f = Math.min(1, rem / seg[k - 1]); head = [lerp(rota[k - 1][0], rota[k][0], f), lerp(rota[k - 1][1], rota[k][1], f)]; pts.push(P(head[0], head[1], 0.02)); rem -= seg[k - 1]; }
   const r = seeded(77 * 7919 + 5); r(); r(); const bl = [];
-  for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) if (!rua(i) && !rua(j)) bl.push({ i, j, h: 0.25 + r() * 0.85 });
+  for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) { const hh = 0.25 + r() * 0.85; if (!rua(i) && !rua(j) && !rio(i) && !parque(i, j)) bl.push({ i, j, h: hh }); }
   bl.sort((A, B) => (A.i + A.j) - (B.i + B.j));
   bl.forEach(b => { const hh = b.h * eo(pr(t, (b.i + b.j) * 0.025, 0.5 + (b.i + b.j) * 0.025)); isoBox(ctx, P, b.i + 0.08, b.j + 0.08, 0.84, 0.84, Math.max(0.02, hh), '#FFFFFF', '#D3D9E3', '#C2CAD7', 'rgba(30,40,60,0.05)', 1); });
   ctx.save(); ctx.lineJoin = 'round'; ctx.lineCap = 'round'; ctx.strokeStyle = 'rgba(47,107,255,0.25)'; ctx.lineWidth = 2.6 * u; ctx.beginPath(); pts.forEach((q, k) => k ? ctx.lineTo(q[0], q[1]) : ctx.moveTo(q[0], q[1])); ctx.stroke(); ctx.strokeStyle = '#2F6BFF'; ctx.lineWidth = 1.1 * u; ctx.stroke(); ctx.restore();
+  [[1.5, 7.3], [2.4, 8.2], [1.3, 8.6], [2.6, 7.4]].forEach(([i, j], k) => { const q = P(i, j, 0); const sc = eo(pr(t, 0.2 + k * 0.05, 0.6 + k * 0.05)); ctx.fillStyle = '#6FB55A'; ctx.beginPath(); ctx.arc(q[0], q[1] - a * 0.25 * sc, a * 0.22 * sc, 0, 7); ctx.fill(); ctx.fillStyle = '#5A9E48'; ctx.beginPath(); ctx.arc(q[0] + a * 0.06, q[1] - a * 0.2 * sc, a * 0.12 * sc, 0, 7); ctx.fill(); });
+  [['Centro', 8, 8.2], ['Parque', 2, 8], ['Rio Verde', 5, 1.2], ['Estação', 2.2, 0.8]].forEach(([s2, i, j], k) => { const q = P(i, j, 1.3); ctx.globalAlpha = eo(pr(t, 0.5 + k * 0.1, 0.9 + k * 0.1)); ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(255,255,255,0.9)'; ctx.font = IN(600)(2.2 * u); ctx.textAlign = 'center'; ctx.strokeText(s2, q[0], q[1]); ctx.fillStyle = '#3B4456'; ctx.fillText(s2, q[0], q[1]); ctx.textAlign = 'left'; ctx.globalAlpha = 1; });
   const o = P(...rota[0], 0.02); ctx.fillStyle = '#FFFFFF'; ctx.beginPath(); ctx.arc(o[0], o[1], 1.3 * u, 0, 7); ctx.fill(); ctx.strokeStyle = '#2F6BFF'; ctx.lineWidth = 0.6 * u; ctx.stroke();
   const hp = P(head[0], head[1], 0.02), pul = 1 + 0.3 * Math.sin(t * 8); ctx.fillStyle = 'rgba(47,107,255,0.25)'; ctx.beginPath(); ctx.arc(hp[0], hp[1], 2.4 * u * pul, 0, 7); ctx.fill(); ctx.fillStyle = '#2F6BFF'; ctx.beginPath(); ctx.arc(hp[0], hp[1], 1.2 * u, 0, 7); ctx.fill();
   const pin = back(pr(t, 2.4, 2.9)); if (pin > 0) { const d = P(...rota[rota.length - 1], 0); ctx.save(); ctx.translate(d[0], d[1] - (1 - clamp(pin)) * 8 * u); ctx.scale(pin, pin); ctx.fillStyle = '#FF3D57'; ctx.beginPath(); ctx.arc(0, -5 * u, 2.6 * u, Math.PI, 0); ctx.lineTo(0, 0); ctx.closePath(); ctx.fill(); ctx.fillStyle = '#FFF'; ctx.beginPath(); ctx.arc(0, -5 * u, 1 * u, 0, 7); ctx.fill(); ctx.restore(); }
