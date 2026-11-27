@@ -57,6 +57,7 @@ def main():
 <style>html,body{{margin:0;background:#000}}canvas{{display:block}}</style></head><body>
 <canvas id=c width={W} height={H}></canvas>
 <script src="acervo.js"></script>
+<script src="vendor/three_bundle.js"></script><script src="vendor/land_pts.js"></script><script src="acervo3d.js"></script>
 <script>window.DADOS={json.dumps(dados)};</script>
 <script>{js}</script>
 <script>
@@ -69,7 +70,7 @@ window.q=t=>{{const c=document.getElementById('c'),x=c.getContext('2d');if(x.res
     tmp = tempfile.mkdtemp(); video = os.path.join(tmp, 'v.mp4')
     capa = os.path.splitext(a.saida)[0] + '_capa.jpg'
     with sync_playwright() as p:
-        b = p.chromium.launch(); pg = b.new_page(viewport={'width': min(W, 1920), 'height': min(H, 1920)})
+        b = p.chromium.launch(args=['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist']); pg = b.new_page(viewport={'width': min(W, 1920), 'height': min(H, 1920)})
         erros = []; pg.on('pageerror', lambda e: erros.append(str(e)))
         pg.goto('file://' + pagina); pg.evaluate('window.pronto')
         if a.previa:
